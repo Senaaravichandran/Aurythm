@@ -1,0 +1,28 @@
+{
+  "sample_rate": 22050,
+  "hop_length": 512,
+  "n_mels": 128,
+  "n_fft": 2048,
+  "max_len": 1292,
+  "n_features": 129,
+  "dataset_size": 1500,
+  "training_samples": 1200,
+  "validation_samples": 300,
+  "genres": [
+    "Blues",
+    "Country",
+    "Electronic",
+    "Folk",
+    "Jazz",
+    "Latin",
+    "Metal",
+    "New Age",
+    "Pop",
+    "Punk",
+    "Rap",
+    "Reggae",
+    "RnB",
+    "Rock",
+    "World"
+  ]
+}

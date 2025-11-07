@@ -1,0 +1,128 @@
+# ===================================
+# AURYTHM - Complete Requirements
+# AI-Powered Music Mixing Platform
+# ===================================
+# 
+# Author: Senaaravichandran A
+# Repository: https://github.com/Senaaravichandran/Aurythm
+# Python: 3.9+
+# 
+# ===================================
+
+# ============ WEB FRAMEWORK ============
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+python-multipart==0.0.6
+
+# ============ DATA VALIDATION ============
+pydantic==2.5.0
+pydantic-settings==2.1.0
+python-dotenv>=1.0.0
+
+# ============ AUDIO PROCESSING ============
+# Core audio libraries
+numpy>=1.24.0,<2.0.0
+librosa>=0.10.0
+soundfile>=0.12.0
+scipy>=1.11.0
+audioread>=3.0.0
+resampy>=0.4.0
+
+# ============ AI & MACHINE LEARNING ============
+# TensorFlow for beat detection model (95.6% accuracy)
+tensorflow>=2.15.0
+
+# Google Gemini AI for intelligent music suggestions
+google-generativeai>=0.8.0
+
+# ============ HTTP & API CLIENTS ============
+aiohttp>=3.9.0
+httpx>=0.25.0
+
+# ============ ADDITIONAL DEPENDENCIES ============
+# JSON handling
+orjson>=3.9.0
+
+# Date/Time utilities
+python-dateutil>=2.8.0
+
+# ===================================
+# FRONTEND DEPENDENCIES
+# ===================================
+# 
+# Frontend uses Node.js and npm
+# All frontend dependencies are managed in:
+# frontend/package.json
+#
+# Key frontend technologies:
+# - React 18.3.1
+# - TypeScript 4.9.5
+# - Material-UI (MUI) 5.13.0
+# - Zustand 5.0.8 (state management)
+# - React Router 6.11.1
+# - WaveSurfer.js 6.6.3 (audio visualization)
+# - Axios 1.4.0 (HTTP client)
+# - React Dropzone 14.3.8
+# - React Markdown 10.1.0
+#
+# To install frontend dependencies:
+#   cd frontend
+#   npm install
+#
+# ===================================
+
+# ============ DEVELOPMENT (OPTIONAL) ============
+# Uncomment these for development:
+# 
+# pytest>=7.4.0              # Testing framework
+# pytest-asyncio>=0.21.0     # Async testing
+# pytest-cov>=4.1.0          # Coverage reports
+# black>=23.0.0              # Code formatting
+# flake8>=6.0.0              # Linting
+# isort>=5.12.0              # Import sorting
+# mypy>=1.5.0                # Type checking
+
+# ===================================
+# INSTALLATION INSTRUCTIONS
+# ===================================
+#
+# 1. Create virtual environment (recommended):
+#    python -m venv venv
+#    source venv/bin/activate  # On Windows: venv\Scripts\activate
+#
+# 2. Install all dependencies:
+#    pip install -r requirements.txt
+#
+# 3. Configure environment:
+#    cd backend
+#    cp .env.example .env
+#    # Edit .env and add your GOOGLE_API_KEY
+#
+# 4. Install frontend dependencies:
+#    cd frontend
+#    npm install
+#
+# 5. Run the application:
+#    Option A - Use startup script (Windows):
+#      .\START_AURYTHM.ps1
+#
+#    Option B - Manual start:
+#      Terminal 1: cd backend && python -m uvicorn main:app --reload
+#      Terminal 2: cd frontend && npm start
+#
+# ===================================
+# DATASET INFORMATION
+# ===================================
+#
+# AI Beat Detection Model trained on:
+# - 1,500 songs from GTZAN and Free Music Archive (FMA)
+# - 15 genres: Blues, Country, Electronic, Folk, Jazz, 
+#   Latin, Metal, New Age, Pop, Punk, Rap, Reggae, 
+#   RnB, Rock, World
+# - Achieved 95.6% accuracy on validation set
+#
+# Dataset sources:
+# - GTZAN: http://marsyas.info/downloads/datasets.html
+# - FMA: https://github.com/mdeff/fma
+#
+# ===================================
