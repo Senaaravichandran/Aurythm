@@ -1,5 +1,5 @@
 """
-Google Gemini API Client for AURYTHM Music Chat Companion
+Mistral API Client for AURYTHM Music Chat Companion
 """
 
 import os
@@ -30,19 +30,19 @@ class MusicContext:
             self.detected_entities = []
 
 
-class GeminiClient:
-    """Client for Google Gemini API integration"""
+class MistralClient:
+    """Client for Mistral API integration"""
 
     def __init__(self):
         from config.settings import settings
-        self.api_key = settings.GOOGLE_API_KEY
+        self.api_key = settings.MISTRAL_API_KEY
         if not self.api_key:
-            print("DEBUG: GOOGLE_API_KEY not found in settings")
-            raise ValueError("GOOGLE_API_KEY not found in settings. Please check your .env file.")
+            print("DEBUG: MISTRAL_API_KEY not found in settings")
+            raise ValueError("MISTRAL_API_KEY not found in settings. Please check your .env file.")
 
-        # Use Google Gemini API endpoint
-        self.base_url = "https://generativelanguage.googleapis.com/v1"
-        self.model = "gemini-2.0-flash"  # Using Gemini 2.0 Flash (fastest available)
+        # Use Mistral API endpoint
+        self.base_url = "https://api.mistral.ai/v1"
+        self.model = "mistral-large-latest"
 
     async def chat_completion(
         self,
@@ -53,7 +53,7 @@ class GeminiClient:
         max_tokens: int = 1000
     ) -> AsyncGenerator[str, None]:
         """
-        Send chat completion request to Google Gemini API
+        Send chat completion request to Mistral API
 
         Args:
             messages: List of message dictionaries with 'role' and 'content'
@@ -68,41 +68,40 @@ class GeminiClient:
         # Build system prompt with music context
         system_prompt = self._build_system_prompt(music_context)
 
-        # Convert messages to Gemini format
-        # Gemini uses "parts" format and combines system instruction separately
-        contents = []
+        # Convert messages to Mistral format
+        mistral_messages = []
         
         # Add system instruction as first user message if needed
         if system_prompt:
-            contents.append({
-                "role": "user",
-                "parts": [{"text": system_prompt + "\n\n---\n\n"}]
+            mistral_messages.append({
+                "role": "system",
+                "content": system_prompt
             })
         
         # Add user messages
         for msg in messages:
-            role = "user" if msg["role"] == "user" else "model"
-            contents.append({
+            role = "user" if msg["role"] == "user" else "assistant"
+            mistral_messages.append({
                 "role": role,
-                "parts": [{"text": msg["content"]}]
+                "content": msg["content"]
             })
 
-        # Gemini API payload
+        # Mistral API payload
         payload = {
-            "contents": contents,
-            "generationConfig": {
-                "temperature": temperature,
-                "maxOutputTokens": max_tokens,
-                "topP": 0.9,
-            }
+            "model": self.model,
+            "messages": mistral_messages,
+            "temperature": temperature,
+            "max_tokens": max_tokens,
+            "top_p": 0.9,
+            "stream": stream
         }
 
-        # Gemini uses API key in URL query parameter
-        # Use non-streaming endpoint for now (streaming format is complex)
-        url = f"{self.base_url}/models/{self.model}:generateContent?key={self.api_key}"
+        url = f"{self.base_url}/chat/completions"
 
         headers = {
             "Content-Type": "application/json",
+            "Accept": "application/json",
+            "Authorization": f"Bearer {self.api_key}"
         }
 
         try:
@@ -116,61 +115,41 @@ class GeminiClient:
                 ) as response:
                     if response.status != 200:
                         error_text = await response.text()
-                        print(f"DEBUG: Gemini API error - Status: {response.status}, Error: {error_text}")
-                        raise Exception(f"Gemini API error: {response.status} - {error_text}")
+                        print(f"DEBUG: Mistral API error - Status: {response.status}, Error: {error_text}")
+                        raise Exception(f"Mistral API error: {response.status} - {error_text}")
 
-                    print(f"DEBUG: Gemini response status: {response.status}")
+                    print(f"DEBUG: Mistral response status: {response.status}")
                     
-                    # Get the full response as JSON
-                    result = await response.json()
-                    print(f"DEBUG: Got Gemini response with {len(result.get('candidates', []))} candidates")
-                    
-                    # Extract text from response
-                    if 'candidates' in result and len(result['candidates']) > 0:
-                        candidate = result['candidates'][0]
-                        if 'content' in candidate and 'parts' in candidate['content']:
-                            full_text = ""
-                            for part in candidate['content']['parts']:
-                                if 'text' in part:
-                                    full_text += part['text']
-                            
-                            if full_text:
-                                print(f"DEBUG: Yielding response of length {len(full_text)}")
-                                # Yield in chunks for streaming effect on frontend
-                                if stream:
-                                    # Split into words but preserve newlines and formatting
-                                    import re
-                                    # Split by spaces but keep newlines as separate tokens
-                                    tokens = re.split(r'(\s+)', full_text)
-                                    current_chunk = ""
-                                    for token in tokens:
-                                        current_chunk += token
-                                        # Yield after each word or newline
-                                        if token.strip():  # Non-whitespace token
-                                            yield current_chunk
-                                            current_chunk = ""
-                                        elif '\n' in token:  # Newline
-                                            yield current_chunk
-                                            current_chunk = ""
-                                    if current_chunk:
-                                        yield current_chunk
-                                else:
-                                    yield full_text
-                            else:
-                                print("DEBUG: No text found in parts")
-                                yield "🎵 I received your message but couldn't generate a response. Please try again!"
+                    if stream:
+                        async for line in response.content:
+                            if line:
+                                line = line.decode('utf-8').strip()
+                                if line.startswith('data: ') and line != 'data: [DONE]':
+                                    try:
+                                        data = json.loads(line[6:])
+                                        if data['choices'][0]['delta'].get('content'):
+                                            yield data['choices'][0]['delta']['content']
+                                    except json.JSONDecodeError:
+                                        continue
                     else:
-                        print("DEBUG: No candidates in response")
-                        yield "🎵 I received your message but couldn't generate a response. Please try again!"
+                        result = await response.json()
+                        if 'choices' in result and len(result['choices']) > 0:
+                            content = result['choices'][0]['message']['content']
+                            if content:
+                                yield content
+                            else:
+                                yield "🎵 I received your message but couldn't generate a response. Please try again!"
+                        else:
+                            yield "🎵 I received your message but couldn't generate a response. Please try again!"
 
         except aiohttp.ClientError as e:
-            print(f"DEBUG: ClientError in Gemini API call: {e}")
+            print(f"DEBUG: ClientError in Mistral API call: {e}")
             yield await self._get_fallback_response(messages, music_context)
         except asyncio.TimeoutError:
-            print("DEBUG: TimeoutError in Gemini API call")
+            print("DEBUG: TimeoutError in Mistral API call")
             yield await self._get_fallback_response(messages, music_context)
         except Exception as e:
-            print(f"DEBUG: General exception in Gemini API call: {e}")
+            print(f"DEBUG: General exception in Mistral API call: {e}")
             yield await self._get_fallback_response(messages, music_context)
 
     def _build_system_prompt(self, music_context: Optional[MusicContext] = None) -> str:
@@ -338,7 +317,7 @@ Use this track information when the user refers to "my track", "this song", or s
         )
 
     async def _get_fallback_response(self, messages: List[Dict[str, str]], context: Optional[MusicContext] = None) -> str:
-        """Generate a generic fallback music response when NVIDIA API is completely unavailable."""
+        """Generate a generic fallback music response when API is completely unavailable."""
         # Get the last user message
         user_message = ""
         for msg in reversed(messages):
@@ -387,7 +366,8 @@ Use this track information when the user refers to "my track", "this song", or s
 
 
 # Global client instance
-gemini_client = GeminiClient()
+mistral_client = MistralClient()
 
-# For backward compatibility
-nvidia_client = gemini_client
+# For backward compatibility with other files using nvidia_client or gemini_client
+nvidia_client = mistral_client
+gemini_client = mistral_client

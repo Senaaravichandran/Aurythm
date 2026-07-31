@@ -12,6 +12,8 @@ warnings.filterwarnings('ignore')
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
 import uvicorn
 
 from app.controllers.health_controller import router as health_router
@@ -45,6 +47,25 @@ app.include_router(analysis_router, prefix="/api", tags=["Analysis"])
 app.include_router(mixing_router, prefix="/api", tags=["Mixing"])
 app.include_router(style_router, prefix="/api", tags=["Style Transfer"])
 app.include_router(music_chat_router, prefix="/api/music", tags=["Music Chat"])
+
+# Serve static files for frontend (Koyeb deployment)
+static_dir = os.path.join(os.path.dirname(__file__), "static")
+if os.path.exists(static_dir):
+    app.mount("/static", StaticFiles(directory=os.path.join(static_dir, "static")), name="static")
+    
+    @app.get("/{full_path:path}")
+    async def serve_frontend(full_path: str):
+        # Allow API routes to 404 naturally
+        if full_path.startswith("api/"):
+            return {"detail": "Not Found"}
+            
+        # Try to serve actual files from root if they exist
+        potential_file = os.path.join(static_dir, full_path)
+        if os.path.exists(potential_file) and os.path.isfile(potential_file):
+            return FileResponse(potential_file)
+            
+        # Otherwise serve index.html for React Router
+        return FileResponse(os.path.join(static_dir, "index.html"))
 
 if __name__ == "__main__":
     # Run the server

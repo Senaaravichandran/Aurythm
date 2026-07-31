@@ -143,7 +143,7 @@ async def music_chat_health():
     return {
         "status": "healthy",
         "service": "AURYTHM Music Chat AI",
-        "provider": "Google Gemini 2.0",
+        "provider": "Mistral AI",
         "features": [
             "Music-only conversations",
             "Track context integration",

@@ -32,8 +32,9 @@ resampy>=0.4.0
 # TensorFlow for beat detection model (95.6% accuracy)
 tensorflow>=2.15.0
 
-# Google Gemini AI for intelligent music suggestions
-google-generativeai>=0.8.0
+# Mistral AI for intelligent music suggestions (via aiohttp)
+# Removed google-generativeai
+aiofiles>=23.2.1
 
 # ============ HTTP & API CLIENTS ============
 aiohttp>=3.9.0
@@ -96,7 +97,7 @@ python-dateutil>=2.8.0
 # 3. Configure environment:
 #    cd backend
 #    cp .env.example .env
-#    # Edit .env and add your GOOGLE_API_KEY
+#    # Edit .env and add your MISTRAL_API_KEY
 #
 # 4. Install frontend dependencies:
 #    cd frontend

@@ -32,8 +32,8 @@ class Settings(BaseSettings):
     UPLOAD_DIRECTORY: str = "./uploads"
     SUPPORTED_FORMATS: List[str] = [".wav", ".mp3", ".flac", ".ogg"]
     
-    # Google Gemini API settings
-    GOOGLE_API_KEY: str = os.getenv("GOOGLE_API_KEY", "")
+    # Mistral API settings
+    MISTRAL_API_KEY: str = os.getenv("MISTRAL_API_KEY", "")
     
     # Processing settings
     SAMPLE_RATE: int = 22050

@@ -7,7 +7,7 @@ import os
 import numpy as np
 import librosa
 from typing import List, Dict, Any
-import google.generativeai as genai
+import aiohttp
 from app.services.beat_detection import BeatDetectionService
 from app.services.key_analysis import KeyAnalysisService
 
@@ -19,20 +19,41 @@ class AIMusicIntelligence:
         self.beat_service = BeatDetectionService()
         self.key_service = KeyAnalysisService()
         
-        # Initialize Gemini
-        api_key = os.getenv('GOOGLE_API_KEY') or os.getenv('GEMINI_API_KEY')
-        if api_key:
-            genai.configure(api_key=api_key)
-            # Use the same model as music chat: gemini-2.0-flash
-            try:
-                self.model = genai.GenerativeModel('gemini-2.0-flash-exp')
-                print("✅ AI Music Intelligence activated with Gemini 2.0!")
-            except Exception as e:
-                print(f"⚠️  Failed to initialize Gemini: {e}")
-                self.model = None
+        # Initialize Mistral API details
+        self.api_key = os.getenv('MISTRAL_API_KEY')
+        self.api_url = "https://api.mistral.ai/v1/chat/completions"
+        self.model = "mistral-large-latest" if self.api_key else None
+        
+        if self.api_key:
+            print("✅ AI Music Intelligence activated with Mistral AI!")
         else:
-            self.model = None
-            print("⚠️  Gemini API key not found")
+            print("⚠️  Mistral API key not found")
+            
+    async def _generate_content(self, prompt: str) -> str:
+        """Helper to call Mistral API for text generation"""
+        if not self.api_key:
+            raise ValueError("No API key configured")
+            
+        headers = {
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+            "Authorization": f"Bearer {self.api_key}"
+        }
+        
+        payload = {
+            "model": self.model,
+            "messages": [{"role": "user", "content": prompt}],
+            "temperature": 0.7,
+            "max_tokens": 1000
+        }
+        
+        async with aiohttp.ClientSession() as session:
+            async with session.post(self.api_url, json=payload, headers=headers) as response:
+                if response.status != 200:
+                    text = await response.text()
+                    raise Exception(f"Mistral API error: {response.status} {text}")
+                data = await response.json()
+                return data["choices"][0]["message"]["content"]
     
     async def analyze_and_suggest(
         self,
@@ -229,8 +250,8 @@ Keep it exciting, professional, and actionable!
 """
         
         try:
-            response = self.model.generate_content(prompt)
-            return response.text
+            text = await self._generate_content(prompt)
+            return text
         except Exception as e:
             print(f"⚠️  AI explanation failed: {e}")
             return self._fallback_mix_explanation(original_tracks, mix_settings)
@@ -262,8 +283,7 @@ Keep it practical, professional, and exciting!
 """
         
         try:
-            response = self.model.generate_content(prompt)
-            text = response.text
+            text = await self._generate_content(prompt)
             
             print(f"  ✅ AI Response received: {len(text)} characters")
             
@@ -315,8 +335,8 @@ Be specific and practical for {mode_description}!
 """
         
         try:
-            response = self.model.generate_content(prompt)
-            return self._parse_mix_suggestions(response.text)
+            text = await self._generate_content(prompt)
+            return self._parse_mix_suggestions(text)
         except Exception as e:
             print(f"  ⚠️  Mix suggestions failed: {e}")
             return self._fallback_mix_suggestions(analyses)
