@@ -30,7 +30,8 @@ resampy>=0.4.0
 
 # ============ AI & MACHINE LEARNING ============
 # TensorFlow for beat detection model (95.6% accuracy)
-tensorflow>=2.15.0
+# Disabled for memory limits on Render free tier
+# tensorflow>=2.15.0
 
 # Mistral AI for intelligent music suggestions (via aiohttp)
 # Removed google-generativeai

@@ -7,15 +7,9 @@ import librosa
 from typing import Tuple
 from scipy.signal import find_peaks
 
-# Try to import AI beat detection, fallback to librosa if not available
-try:
-    from .ai_beat_detection import AIBeatDetectionService
-    USE_AI = True
-    print("✅ AI Beat Detection enabled (95.6% accuracy)")
-except Exception as e:
-    print(f"⚠️  AI Beat Detection not available: {e}")
-    USE_AI = False
-    print("   Using librosa beat detection (65% accuracy)")
+# AI Beat detection disabled due to memory limits on Render free tier
+USE_AI = False
+print("   Using librosa beat detection (AI disabled for memory optimization)")
 
 
 class BeatDetectionService:
