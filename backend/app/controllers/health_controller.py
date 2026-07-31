@@ -8,7 +8,7 @@ from datetime import datetime
 router = APIRouter()
 
 
-@router.get("/")
+@router.get("/api/status")
 async def root():
     """Root health check endpoint"""
     return {
