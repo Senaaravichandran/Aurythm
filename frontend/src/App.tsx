@@ -9,16 +9,15 @@ function App(): JSX.Element {
   const { settings } = useAppSettings();
   const [themeKey, setThemeKey] = useState(0);
 
-  // Force theme update when dark mode changes
+  // Dark mode has been disabled at user request
   useEffect(() => {
-    console.log('🎨 Dark mode changed to:', settings.darkMode);
-    setThemeKey(prev => prev + 1);
-  }, [settings.darkMode]);
+    // Keeping themeKey stable
+  }, []);
 
   // Create theme dynamically based on dark mode setting
   const theme = useMemo(() => createTheme({
     palette: {
-        mode: settings.darkMode ? 'dark' : 'light',
+        mode: 'light',
         primary: {
           main: '#6366f1', // Indigo
           light: '#818cf8',
@@ -29,10 +28,7 @@ function App(): JSX.Element {
           light: '#f472b6',
           dark: '#db2777',
         },
-        background: settings.darkMode ? {
-          default: '#0f172a', // Dark slate
-          paper: '#1e293b',
-        } : {
+        background: {
           default: '#f8fafc',
           paper: '#ffffff',
         },
@@ -113,12 +109,8 @@ function App(): JSX.Element {
         styleOverrides: {
           root: {
             borderRadius: 16,
-            boxShadow: settings.darkMode 
-              ? '0 4px 20px rgba(0, 0, 0, 0.3)'
-              : '0 4px 20px rgba(0, 0, 0, 0.08)',
-            border: settings.darkMode
-              ? '1px solid rgba(255, 255, 255, 0.1)'
-              : '1px solid rgba(0, 0, 0, 0.06)',
+            boxShadow: '0 4px 20px rgba(0, 0, 0, 0.08)',
+            border: '1px solid rgba(0, 0, 0, 0.06)',
           },
         },
       },
@@ -130,7 +122,7 @@ function App(): JSX.Element {
         },
       },
     },
-  }), [settings.darkMode]);
+  }), []);
 
   return (
     <ThemeProvider theme={theme}>

@@ -19,6 +19,7 @@ import {
     VolumeDown
 } from '@mui/icons-material';
 import axios from 'axios';
+import { API_BASE_URL, API_ENDPOINTS } from '../config/api';
 import { styled } from '@mui/material/styles';
 
 interface AudioAnalysis {
@@ -116,7 +117,7 @@ const AudioProcessor: React.FC = () => {
             formData.append('file', file1);
 
             const response = await axios.post<AudioAnalysis>(
-                'http://localhost:8000/analyze/track',
+                `${API_BASE_URL}${API_ENDPOINTS.ANALYZE}`,
                 formData,
                 {
                     headers: {
@@ -158,7 +159,7 @@ const AudioProcessor: React.FC = () => {
             formData.append('style', transitionStyle);
 
             const response = await axios.post(
-                'http://localhost:8000/transition/create',
+                `${API_BASE_URL}${API_ENDPOINTS.TRANSITION}`,
                 formData,
                 {
                     headers: {
