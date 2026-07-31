@@ -22,7 +22,7 @@ export interface ChatResponse {
 class ChatService {
   private api = axios.create({
     baseURL: API_BASE_URL,
-    timeout: 30000, // 30 seconds timeout
+    timeout: 120000, // 2 minutes timeout
   });
 
   /**

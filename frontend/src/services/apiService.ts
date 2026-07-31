@@ -8,7 +8,7 @@ import type { AudioAnalysis } from '../models/UIState';
 
 const apiClient = axios.create({
   baseURL: API_BASE_URL,
-  timeout: 60000, // 60 seconds
+  timeout: 300000, // 5 minutes
   headers: {
     'Content-Type': 'multipart/form-data',
   },
