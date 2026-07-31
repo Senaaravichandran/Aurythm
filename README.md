@@ -20,7 +20,7 @@
 - 🎚️ **Intelligent Mixing** - Automatic beat-matching, key alignment, and energy-based transitions
 - 🎹 **Harmonic Analysis** - Advanced key detection and harmonic mixing recommendations
 - 🌈 **Genre Classification** - Multi-genre support across 15+ music styles
-- 💬 **AI Music Assistant** - Powered by Google Gemini AI for intelligent suggestions
+- 💬 **AI Music Assistant** - Powered by Mistral AI for intelligent suggestions
 - 🎛️ **Professional Mastering** - Multiband compression, harmonic enhancement, and stereo widening
 - 📊 **Real-time Visualization** - Beat grids, waveforms, and mix analysis
 - 🎨 **Modern UI** - Beautiful Material-UI interface with dark mode support
@@ -47,7 +47,7 @@
 │  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐     │
 │  │ AI Music     │  │ Mixing       │  │ Style        │     │
 │  │ Intelligence │  │ Engine       │  │ Transfer     │     │
-│  │ (Gemini)     │  │              │  │              │     │
+│  │ (Mistral)    │  │              │  │              │     │
 │  └──────────────┘  └──────────────┘  └──────────────┘     │
 └─────────────────────────────────────────────────────────────┘
                       │
@@ -122,17 +122,18 @@ cd ..
 ```bash
 cd backend
 cp .env.example .env
-# Edit .env and add your GOOGLE_API_KEY
+# Edit .env and add your MISTRAL_API_KEY
 ```
 
 5. **Start the application**
 
-**Option A - Use startup script (Windows):**
-```powershell
-.\START_AURYTHM.ps1
+**Option A - Local Docker Build (Recommended for Production Tests):**
+```bash
+docker build -t aurythm .
+docker run -p 8000:8000 --env MISTRAL_API_KEY=your_key aurythm
 ```
 
-**Option B - Manual start:**
+**Option B - Manual start (Development):**
 ```bash
 # Terminal 1 - Backend
 cd backend
@@ -143,12 +144,23 @@ cd frontend
 npm start
 ```
 
-### Access the Application
+### Access the Application (Development)
 
 - **Frontend**: http://localhost:3000
 - **Backend API**: http://localhost:8000
 - **API Documentation**: http://localhost:8000/docs
 - **Interactive API**: http://localhost:8000/redoc
+
+---
+
+## ☁️ Deployment (Koyeb)
+
+Aurythm is configured for end-to-end deployment via a multi-stage Dockerfile that builds the React frontend and serves it through the FastAPI backend.
+
+1. Connect your GitHub repository to Koyeb.
+2. Select **Dockerfile** as the build method.
+3. Add `MISTRAL_API_KEY` to your environment variables.
+4. Deploy! Koyeb will handle building the frontend and serving the application on port `8000`.
 
 ---
 
@@ -161,7 +173,7 @@ npm start
 | **FastAPI** | High-performance web framework |
 | **TensorFlow** | Deep learning for beat detection |
 | **librosa** | Audio analysis and processing |
-| **Google Gemini AI** | Intelligent music recommendations |
+| **Mistral AI** | Intelligent music recommendations |
 | **NumPy & SciPy** | Numerical computations |
 | **soundfile** | Audio I/O operations |
 
@@ -203,7 +215,7 @@ npm start
 
 ### 3. AI Music Assistant
 
-Powered by Google Gemini AI:
+Powered by Mistral AI:
 - Genre and mood detection
 - Mixing strategy recommendations
 - Track compatibility analysis
@@ -282,40 +294,21 @@ Aurythm/
 │   ├── config/                    # Configuration settings
 │   ├── app/
 │   │   ├── controllers/           # API route handlers
-│   │   │   ├── analysis_controller.py
-│   │   │   ├── mixing_controller.py
-│   │   │   └── music_chat_controller.py
 │   │   ├── services/              # Business logic
-│   │   │   ├── ai_beat_detection.py     # 95.6% accuracy model
-│   │   │   ├── ai_music_intelligence.py # Gemini AI integration
-│   │   │   ├── audio_analysis.py        # Audio processing
-│   │   │   └── mixing_service.py        # Mixing engine
+│   │   │   ├── ai_beat_detection.py     
+│   │   │   ├── ai_music_intelligence.py # Mistral AI integration
+│   │   │   ├── audio_analysis.py        
+│   │   │   └── mixing_service.py        
 │   │   └── models/                # Data models & trained AI
-│   │       ├── schemas.py
-│   │       └── trained/           # AI model files
-│   │           ├── beat_detector_final.h5
-│   │           ├── model_config.json
-│   │           └── feature_scaler.pkl
 │   └── .env                       # Environment variables (not in git)
 │
 ├── frontend/
-│   ├── src/
-│   │   ├── components/            # React components
-│   │   │   ├── AudioProcessor.tsx
-│   │   │   ├── AIMusicAssistant.tsx
-│   │   │   ├── BeatMixingControls.tsx
-│   │   │   └── MusicChat.tsx
-│   │   ├── views/                 # Page components
-│   │   │   ├── MixingView.tsx
-│   │   │   ├── AnalysisView.tsx
-│   │   │   └── SettingsView.tsx
-│   │   ├── services/              # API clients
-│   │   ├── navigation/            # Routing
-│   │   └── models/                # TypeScript types
+│   ├── src/                       # React source code
+│   ├── public/                    # Static assets
 │   └── package.json
 │
 ├── requirements.txt               # Python dependencies
-├── START_AURYTHM.ps1             # Quick startup script
+├── Dockerfile                     # Koyeb deployment configuration
 ├── .gitignore
 └── README.md
 ```
@@ -329,8 +322,8 @@ Aurythm/
 Create `backend/.env`:
 
 ```env
-# Google Gemini API Key
-GOOGLE_API_KEY=your_google_api_key_here
+# Mistral API Key
+MISTRAL_API_KEY=your_mistral_api_key_here
 
 # Server Configuration
 PORT=8000
@@ -340,7 +333,9 @@ HOST=0.0.0.0
 FRONTEND_URL=http://localhost:3000
 ```
 
-Get your Gemini API key: https://makersuite.google.com/app/apikey
+```
+
+Get your Mistral API key: https://console.mistral.ai/api-keys/
 
 ---
 
@@ -401,7 +396,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 - **Free Music Archive** - For diverse music samples
 - **librosa** - For excellent audio processing library
 - **FastAPI** - For modern, fast web framework
-- **Google Gemini AI** - For intelligent music recommendations
+- **Mistral AI** - For intelligent music recommendations
 - **Material-UI** - For beautiful React components
 
 ---
